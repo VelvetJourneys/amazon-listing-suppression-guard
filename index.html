@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>Amazon Listing Suppression Guard — 2026 Edition</title>
+  <meta name="description" content="100% browser-local Amazon listing compliance scanner: pure-white main image audit, 85% fill calculator, 75-char title splitter. Zero upload.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-line">
+        <h1>Amazon Listing Suppression Guard</h1>
+        <span class="badge badge-edition" data-i18n="badgeEdition">2026 Policy Edition</span>
+      </div>
+      <p class="brand-sub" data-i18n="brandSub">Main image pixel audit &middot; 75-char title &amp; highlights splitter &middot; Velvet Studio</p>
+      <span class="badge badge-privacy" data-i18n="badgePrivacy">&#128274; 100% Browser-Local &middot; Zero Upload</span>
+    </div>
+    <div class="actions">
+      <label class="lang-label" for="langSelect">
+        <span class="visually-hidden" data-i18n="langLabel">Language</span>
+        <select id="langSelect" class="lang-select">
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="it">Italiano</option>
+          <option value="pl">Polski</option>
+        </select>
+      </label>
+      <button id="themeToggle" class="btn btn-ghost" type="button" aria-pressed="false">Theme: Light</button>
+      <div class="export-wrap">
+        <button id="exportBtn" class="btn btn-accent" type="button" data-i18n="exportBtn">Export Audit</button>
+        <div id="exportMenu" class="export-menu" hidden>
+          <button id="copyMd" class="menu-item" type="button" data-i18n="exportCopyMd">Copy Markdown Report</button>
+          <button id="downloadJson" class="menu-item" type="button" data-i18n="exportDownloadJson">Download JSON Report</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabList" role="tablist" aria-label="Tools">
+    <button id="tabBtnImage" class="tab is-active" role="tab" aria-selected="true" aria-controls="panel-image" tabindex="0" type="button">
+      <span data-i18n="tabImage">Main Image Guard</span>
+      <span class="tab-sub" data-i18n="tabImageSub">Pure-White &amp; 85% Fill Canvas Scanner</span>
+    </button>
+    <button id="tabBtnTitle" class="tab" role="tab" aria-selected="false" aria-controls="panel-title" tabindex="-1" type="button">
+      <span data-i18n="tabTitle">75-Char Title &amp; Highlights</span>
+      <span class="tab-sub" data-i18n="tabTitleSub">2026 Title Splitter + Mobile 375px Preview</span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- ===================== TAB 1: MAIN IMAGE GUARD ===================== -->
+    <section id="panel-image" class="panel" role="tabpanel" aria-labelledby="tabBtnImage">
+      <div class="panel-head">
+        <h2 data-i18n="panel1Head">Main Image Compliance Scanner</h2>
+        <p data-i18n="panel1Sub">HTML5 canvas pixel audit of the Amazon 2026 main image policy — pure-white background, 85% frame fill, zoom resolution.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="col">
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" data-i18n-aria-label="dropzoneAria" aria-label="Upload main image">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+            <div class="dz-icon" aria-hidden="true">&#8682;</div>
+            <p class="dz-title" data-i18n="dzTitle">Drop an image here</p>
+            <p class="dz-sub" data-i18n="dzSub">or click to browse &middot; JPG, PNG, WEBP, GIF</p>
+          </div>
+
+          <div class="demo-row">
+            <button id="demoFail" class="btn btn-outline" type="button"><span data-i18n="demoFail">Load Failing Demo</span> <span class="demo-tag" data-i18n="demoFailTag">Off-White + 60% Fill</span></button>
+            <button id="demoPass" class="btn btn-outline" type="button"><span data-i18n="demoPass">Load Compliant Demo</span> <span class="demo-tag" data-i18n="demoPassTag">Pure White + 89% Fill</span></button>
+          </div>
+
+          <div id="fileError" class="error-note" role="alert" hidden></div>
+
+          <div class="ai-disclosure">
+            <label class="check">
+              <input type="checkbox" id="aiSynthetic">
+              <span data-i18n="aiSyntheticLabel">Image contains photorealistic people / hands generated entirely by AI</span>
+            </label>
+            <p id="aiDisclosureNote" class="note" hidden>
+              <span data-i18n="aiNote1">2026 Amazon requirement: tag metadata </span><code>contains-synthetic-performer</code><span data-i18n="aiNote2"> or tick </span><em data-i18n="aiNote3">AI-generated people</em><span data-i18n="aiNote4"> during upload.</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="canvas-stage">
+            <canvas id="displayCanvas" width="1200" height="1200"></canvas>
+            <div id="canvasEmpty" class="canvas-empty" data-i18n="canvasEmpty">Load an image to begin the audit</div>
+          </div>
+          <div class="overlay-toggles">
+            <button id="toggleHeat" class="btn btn-toggle" type="button" aria-pressed="false" data-i18n="toggleHeat">Pure-White Heatmap</button>
+            <button id="toggleGuide" class="btn btn-toggle" type="button" aria-pressed="false" data-i18n="toggleGuide">85% Fill Guide</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="metrics" class="metrics" aria-live="polite"></div>
+
+      <section class="snap-section">
+        <div class="snap-head">
+          <h3><span data-i18n="snapHead">Pure-White Background Snap</span> <span class="snap-badge" data-i18n="snapBadge">100% Local Fixer</span></h3>
+          <p><span data-i18n="snapSub1">Snap connected background pixels above threshold to exact </span><code>RGB(255,255,255)</code><span data-i18n="snapSub2"> — nothing ever leaves this browser.</span></p>
+        </div>
+        <div class="snap-controls">
+          <label class="slider-label" for="snapTolerance"><span data-i18n="snapToleranceLabel">Tolerance</span> <output id="snapToleranceVal" for="snapTolerance">235</output></label>
+          <input type="range" id="snapTolerance" min="235" max="254" value="235" step="1">
+          <button id="snapPreview" class="btn btn-accent" type="button" data-i18n="snapPreviewBtn">Preview Pure-White Snap</button>
+        </div>
+        <p id="snapResult" class="snap-result" role="status" hidden></p>
+        <div class="snap-format">
+          <label class="slider-label" for="snapFormat" data-i18n="snapFormatLabel">Download format</label>
+          <select id="snapFormat">
+            <option value="image/jpeg" selected data-i18n="snapFormatJpeg">JPEG — 95% quality (Amazon Recommended)</option>
+            <option value="image/png" data-i18n="snapFormatPng">PNG — Lossless #FFFFFF edges</option>
+            <option value="image/webp" data-i18n="snapFormatWebp">WEBP — 95% quality</option>
+          </select>
+          <button id="snapDownload" class="btn btn-accent" type="button" data-i18n="snapDownloadJpeg">Download Fixed JPEG</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================== TAB 2: TITLE & HIGHLIGHTS ===================== -->
+    <section id="panel-title" class="panel" role="tabpanel" aria-labelledby="tabBtnTitle" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="panel2Head">2026 Title (&le;75 Chars) &amp; Item Highlights (&le;125 Chars) Splitter</h2>
+        <p data-i18n="panel2Sub">Compliance linter, overflow smart-split, and a live 375px Amazon mobile search preview.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="col">
+          <label class="field" for="titleInput">
+            <span class="field-label" data-i18n="fieldTitleLabel">Product Title (Item Name)</span>
+            <input type="text" id="titleInput" data-i18n-placeholder="titlePlaceholder" placeholder="Enter product title…" autocomplete="off" spellcheck="false">
+            <span class="counter"><span id="titleCount">0</span><span data-i18n="counterSuffix75"> / 75 chars</span></span>
+            <span class="progress"><span id="titleProgress" class="progress-fill"></span></span>
+          </label>
+
+          <label class="field" for="highlightsInput">
+            <span class="field-label" data-i18n="fieldHighlightsLabel">Item Highlights (2026 Supplemental Field)</span>
+            <input type="text" id="highlightsInput" data-i18n-placeholder="highlightsPlaceholder" placeholder="Materials, features, use cases…" autocomplete="off" spellcheck="false">
+            <span class="counter"><span id="highlightsCount">0</span><span data-i18n="counterSuffix125"> / 125 chars</span></span>
+            <span class="progress"><span id="highlightsProgress" class="progress-fill"></span></span>
+          </label>
+
+          <div class="demo-row">
+            <button id="demoOverlimit" class="btn btn-outline" type="button" data-i18n="demoOverlimit">Load Over-Limit 200-Char Demo</button>
+            <button id="smartSplit" class="btn btn-accent" type="button" data-i18n="smartSplit">Smart Split Overflow &rarr; Item Highlights</button>
+          </div>
+
+          <div id="linter" class="linter" aria-live="polite"></div>
+        </div>
+
+        <div class="col">
+          <div class="preview-wrap">
+            <div class="preview-label" data-i18n="previewLabel">Live 375px Amazon Mobile Search Preview</div>
+            <div class="amz-card" id="amzCard">
+              <div class="amz-thumb"><img id="previewImg" src="" alt="Main image preview"></div>
+              <div class="amz-body">
+                <div class="amz-title" id="previewTitle">Your product title appears here</div>
+                <div class="amz-highlights" id="previewHighlights">Item highlights snippet</div>
+                <div class="amz-stars"><span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <span class="stars-count">12,345</span></div>
+                <div class="amz-meta"><span class="prime">prime</span><span class="price">$19.99</span><span class="spacer"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="cta"><span data-i18n="ctaText">Need compliant main images or mobile-first Amazon A+ packs in 48h?</span> <a href="https://destinations.velvetjourneys.online/work-with-me/" rel="noopener"><span data-i18n="ctaLink">Work with Velvet Studio</span> &rarr;</a></p>
+    <p class="sisters"><span data-i18n="sistersText">Free sister tools:</span>
+      <a href="https://velvetjourneys.github.io/amazon-aplus-simulator/?demo=aplus" rel="noopener">Amazon A+ Mobile Simulator</a> &middot;
+      <a href="https://velvetjourneys.github.io/kdp-preflight-inspector/" rel="noopener">KDP Pre-Flight Inspector</a>
+    </p>
+    <p class="colophon" data-i18n="colophon">&copy; 2026 Velvet Studio &middot; MIT License &middot; No data leaves this browser.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

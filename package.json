@@ -1,0 +1,13 @@
+{
+  "name": "amazon-listing-suppression-guard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Amazon Listing Suppression Guard (2026 Edition) — 100% browser-local compliance scanner",
+  "scripts": {
+    "verify": "node verify_tool.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}
