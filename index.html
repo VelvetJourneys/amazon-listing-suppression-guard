@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'none'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Amazon Listing Suppression Guard — 2026 Edition</title>
-  <meta name="description" content="100% browser-local Amazon listing compliance scanner: pure-white main image audit, 85% fill calculator, 75-char title splitter. Zero upload.">
+  <meta name="description" content="100% browser-local Amazon listing compliance scanner: pure-white main image audit, 85% fill calculator, 75-char title splitter, batch image audit, 249-byte backend terms. Zero upload.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -17,7 +17,7 @@
         <h1>Amazon Listing Suppression Guard</h1>
         <span class="badge badge-edition" data-i18n="badgeEdition">2026 Policy Edition</span>
       </div>
-      <p class="brand-sub" data-i18n="brandSub">Main image pixel audit &middot; 75-char title &amp; highlights splitter &middot; Velvet Studio</p>
+      <p class="brand-sub" data-i18n="brandSub">Main image pixel audit &middot; title &amp; backend terms linter &middot; Velvet Studio</p>
       <span class="badge badge-privacy" data-i18n="badgePrivacy">&#128274; 100% Browser-Local &middot; Zero Upload</span>
     </div>
     <div class="actions">
@@ -52,6 +52,14 @@
       <span data-i18n="tabTitle">75-Char Title &amp; Highlights</span>
       <span class="tab-sub" data-i18n="tabTitleSub">2026 Title Splitter + Mobile 375px Preview</span>
     </button>
+    <button id="tabBtnBatch" class="tab" role="tab" aria-selected="false" aria-controls="panel-batch" tabindex="-1" type="button">
+      <span data-i18n="tabBatch">Batch Image Audit</span>
+      <span class="tab-sub" data-i18n="tabBatchSub">2–50 SKU · CSV Export</span>
+    </button>
+    <button id="tabBtnBackend" class="tab" role="tab" aria-selected="false" aria-controls="panel-backend" tabindex="-1" type="button">
+      <span data-i18n="tabBackend">Backend Terms &amp; Bullets</span>
+      <span class="tab-sub" data-i18n="tabBackendSub">249-byte UTF-8 · 5-Bullet Linter</span>
+    </button>
   </nav>
 
   <main>
@@ -59,7 +67,7 @@
     <section id="panel-image" class="panel" role="tabpanel" aria-labelledby="tabBtnImage">
       <div class="panel-head">
         <h2 data-i18n="panel1Head">Main Image Compliance Scanner</h2>
-        <p data-i18n="panel1Sub">HTML5 canvas pixel audit of the Amazon 2026 main image policy — pure-white background, 85% frame fill, zoom resolution.</p>
+        <p data-i18n="panel1Sub">HTML5 canvas pixel audit of the Amazon 2026 main image policy — pure-white background, 85% frame fill, zoom resolution, transparency.</p>
       </div>
 
       <div class="grid-2">
@@ -124,6 +132,23 @@
           <button id="snapDownload" class="btn btn-accent" type="button" data-i18n="snapDownloadJpeg">Download Fixed JPEG</button>
         </div>
       </section>
+
+      <section class="snap-section">
+        <div class="snap-head">
+          <h3><span data-i18n="autoFitHead">Auto-Fit 85% Frame &amp; Export 2000&times;2000</span> <span class="snap-badge" data-i18n="autoFitBadge">Seller Central Ready</span></h3>
+          <p><span data-i18n="autoFitSub1">Auto-detect the product, scale it to 87% of the frame (1740px), and export a clean </span><code>2000&times;2000</code><span data-i18n="autoFitSub2"> pure-white image.</span></p>
+        </div>
+        <div class="snap-format">
+          <label class="slider-label" for="autoFitFormat" data-i18n="autoFitFormatLabel">Export format</label>
+          <select id="autoFitFormat">
+            <option value="image/jpeg" selected data-i18n="snapFormatJpeg">JPEG — 95% quality (Amazon Recommended)</option>
+            <option value="image/png" data-i18n="snapFormatPng">PNG — Lossless #FFFFFF edges</option>
+            <option value="image/webp" data-i18n="snapFormatWebp">WEBP — 95% quality</option>
+          </select>
+          <button id="autoFitRun" class="btn btn-accent" type="button" data-i18n="autoFitBtn">Auto-Fit 85% &amp; Export 2000&times;2000</button>
+        </div>
+        <div id="autoFitResult" class="auto-fit-result" role="status" hidden></div>
+      </section>
     </section>
 
     <!-- ===================== TAB 2: TITLE & HIGHLIGHTS ===================== -->
@@ -170,6 +195,134 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: BATCH IMAGE AUDIT ===================== -->
+    <section id="panel-batch" class="panel" role="tabpanel" aria-labelledby="tabBtnBatch" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="panelBatchHead">Batch Main-Image Audit (2–50 SKU)</h2>
+        <p data-i18n="panelBatchSub">Drag up to 50 product images for a full local pass — pure-white, fill, zoom, transparency — then export a formula-safe CSV.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="col">
+          <div id="batchDropzone" class="dropzone" tabindex="0" role="button" data-i18n-aria-label="batchDropAria" aria-label="Upload batch images">
+            <input type="file" id="batchFileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            <div class="dz-icon" aria-hidden="true">&#8682;</div>
+            <p class="dz-title" data-i18n="batchDropTitle">Drop up to 50 images here</p>
+            <p class="dz-sub" data-i18n="batchDropSub">or click to browse &middot; JPG, PNG, WEBP</p>
+            <p class="dz-sub" data-i18n="batchLimitNote">Up to 50 images &middot; 25 MB each &middot; 100% local</p>
+          </div>
+
+          <div class="demo-row">
+            <button id="batchRun" class="btn btn-accent" type="button" data-i18n="batchRunBtn">Run Batch Audit</button>
+            <button id="batchClear" class="btn btn-outline" type="button" data-i18n="batchClearBtn">Clear All</button>
+          </div>
+
+          <div id="batchError" class="error-note" role="alert" hidden></div>
+
+          <div id="batchProgressWrap" class="batch-progress" hidden>
+            <div class="batch-progress-bar"><div id="batchProgressFill" class="batch-progress-fill"></div></div>
+            <p id="batchProgressText" class="batch-progress-text"></p>
+          </div>
+
+          <div id="batchSummary" class="batch-summary" role="status" hidden></div>
+        </div>
+
+        <div class="col">
+          <div class="batch-table-wrap">
+            <table class="batch-table" id="batchTable">
+              <thead>
+                <tr>
+                  <th data-i18n="batchThFilename">Filename</th>
+                  <th data-i18n="batchThDimensions">Dimensions</th>
+                  <th data-i18n="batchThZoom">Zoom</th>
+                  <th data-i18n="batchThPureWhite">Pure-White %</th>
+                  <th data-i18n="batchThFill">Frame Fill %</th>
+                  <th data-i18n="batchThAlpha">Alpha</th>
+                  <th data-i18n="batchThVerdict">Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody">
+                <tr id="batchEmptyRow"><td colspan="7" class="batch-empty" data-i18n="batchEmpty">Add images and run the audit.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="demo-row">
+            <button id="batchCsv" class="btn btn-accent" type="button" data-i18n="batchCsvBtn" hidden>Download Batch CSV</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: BACKEND TERMS & BULLETS ===================== -->
+    <section id="panel-backend" class="panel" role="tabpanel" aria-labelledby="tabBtnBackend" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="panelBackendHead">Backend Search Terms &amp; 5-Bullet Compliance</h2>
+        <p data-i18n="panelBackendSub">Exact UTF-8 byte counting for Amazon Search Terms (249-byte limit) plus a 5-bullet Key Product Features linter.</p>
+      </div>
+
+      <div class="backend-layout">
+        <div class="col">
+          <label class="field" for="backendTerms">
+            <span class="field-label" data-i18n="backendTermsLabel">Backend Search Terms (Search Terms)</span>
+            <textarea id="backendTerms" rows="6" data-i18n-placeholder="backendTermsPlaceholder" placeholder="Enter search terms separated by spaces…" autocomplete="off" spellcheck="false"></textarea>
+          </label>
+          <div class="backend-meta">
+            <span id="backendBytes" class="counter"><span id="backendBytesNum">0</span> <span data-i18n="backendBytesSuffix">/ 249 bytes</span></span>
+            <span id="backendChars" class="counter"><span id="backendCharsNum">0</span> <span data-i18n="backendCharsSuffix">chars</span></span>
+            <span id="backendStatus" class="pill neutral">OK &le; 249 bytes</span>
+          </div>
+          <div class="backend-actions">
+            <button id="backendClean" class="btn btn-accent" type="button" data-i18n="backendCleanBtn">1-Click Clean &amp; Trim to &le; 249 Bytes</button>
+          </div>
+          <div class="demo-row">
+            <button id="backendDemoFail" class="btn btn-outline" type="button" data-i18n="backendDemoFail">Load Failing Example</button>
+            <button id="backendDemoClean" class="btn btn-outline" type="button" data-i18n="backendDemoClean">Load Clean Example</button>
+          </div>
+          <div id="backendLinter" class="linter" aria-live="polite"></div>
+        </div>
+
+        <div class="col">
+          <div class="field-label" data-i18n="bulletsLabel">5 Bullet Points (Key Product Features)</div>
+          <div class="bullet-item">
+            <label class="field" for="bullet1">
+              <span class="visually-hidden" data-i18n="bulletN" data-i18n-param="1">Bullet 1</span>
+              <textarea id="bullet1" rows="2" data-i18n-placeholder="bulletPlaceholder" placeholder="Feature, material, use case…" autocomplete="off" spellcheck="false"></textarea>
+              <span class="counter"><span id="bullet1Count">0</span><span data-i18n="bulletCharsSuffix"> / 250 chars</span></span>
+            </label>
+          </div>
+          <div class="bullet-item">
+            <label class="field" for="bullet2">
+              <span class="visually-hidden" data-i18n="bulletN" data-i18n-param="2">Bullet 2</span>
+              <textarea id="bullet2" rows="2" data-i18n-placeholder="bulletPlaceholder" placeholder="Feature, material, use case…" autocomplete="off" spellcheck="false"></textarea>
+              <span class="counter"><span id="bullet2Count">0</span><span data-i18n="bulletCharsSuffix"> / 250 chars</span></span>
+            </label>
+          </div>
+          <div class="bullet-item">
+            <label class="field" for="bullet3">
+              <span class="visually-hidden" data-i18n="bulletN" data-i18n-param="3">Bullet 3</span>
+              <textarea id="bullet3" rows="2" data-i18n-placeholder="bulletPlaceholder" placeholder="Feature, material, use case…" autocomplete="off" spellcheck="false"></textarea>
+              <span class="counter"><span id="bullet3Count">0</span><span data-i18n="bulletCharsSuffix"> / 250 chars</span></span>
+            </label>
+          </div>
+          <div class="bullet-item">
+            <label class="field" for="bullet4">
+              <span class="visually-hidden" data-i18n="bulletN" data-i18n-param="4">Bullet 4</span>
+              <textarea id="bullet4" rows="2" data-i18n-placeholder="bulletPlaceholder" placeholder="Feature, material, use case…" autocomplete="off" spellcheck="false"></textarea>
+              <span class="counter"><span id="bullet4Count">0</span><span data-i18n="bulletCharsSuffix"> / 250 chars</span></span>
+            </label>
+          </div>
+          <div class="bullet-item">
+            <label class="field" for="bullet5">
+              <span class="visually-hidden" data-i18n="bulletN" data-i18n-param="5">Bullet 5</span>
+              <textarea id="bullet5" rows="2" data-i18n-placeholder="bulletPlaceholder" placeholder="Feature, material, use case…" autocomplete="off" spellcheck="false"></textarea>
+              <span class="counter"><span id="bullet5Count">0</span><span data-i18n="bulletCharsSuffix"> / 250 chars</span></span>
+            </label>
+          </div>
+          <div id="bulletsLinter" class="linter" aria-live="polite"></div>
         </div>
       </div>
     </section>
