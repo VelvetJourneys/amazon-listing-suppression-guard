@@ -1987,11 +1987,18 @@
 
   function renderMetrics() {
     metrics.replaceChildren();
+    var failBar = document.getElementById('failHelpBar');
     var r = state.image.report;
     if (!r) {
+      if (failBar) failBar.hidden = true;
       metrics.appendChild(el('div', 'lint-empty', t('metricEmpty')));
       return;
     }
+    var hasFail = (r.pureWhite && r.pureWhite.verdict === 'fail') ||
+      (r.fill && r.fill.verdict === 'fail') ||
+      (r.zoom && r.zoom.verdict === 'fail') ||
+      (r.transparent && r.transparent.has);
+    if (failBar) failBar.hidden = !hasFail;
     var pureDetail;
     if (r.transparent && r.transparent.has) pureDetail = t('pureWhiteTransparentDetail');
     else if (r.pureWhite.total > 0) pureDetail = t('pureWhiteDetail', { pct: r.pureWhite.pct.toFixed(1), n: (r.pureWhite.off + r.pureWhite.non).toLocaleString(), total: r.pureWhite.total.toLocaleString() });

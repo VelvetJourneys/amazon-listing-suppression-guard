@@ -482,3 +482,20 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px; }
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .btn:hover, .btn-accent:hover, .dropzone.dragover { transform: none !important; }
 }
+
+/* Conditional FAIL CTA bar (v1.2.1) */
+.fail-help-bar {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border-accent);
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fail-help-bar[hidden] { display: none; }
+.fail-help-text { font-size: 14px; line-height: 1.5; color: var(--text-primary); }
+.fail-help-actions { display: flex; flex-wrap: wrap; gap: 8px; }
